@@ -18,6 +18,8 @@ done
 sed -i 's/^PKG_UPSTREAM_VERSION:=.*/PKG_UPSTREAM_VERSION:=1.14.9/' package/sing-box/Makefile
 sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=1.14.9/' package/sing-box/Makefile
 sed -i 's/^PKG_HASH:=.*/PKG_HASH:=skip/' package/sing-box/Makefile
+# 100-fix-dns-tcp-close 是 1.15 代码的补丁，1.14.9 打不上（TUN DNS 劫持问题，本机用 TPROXY 不涉及）
+rm -f package/sing-box/patches/100-fix-dns-tcp-close.patch
 grep -q 'PKG_UPSTREAM_VERSION:=1.14.9' package/sing-box/Makefile \
 	|| { echo "ERROR: sing-box pin failed" >&2; exit 1; }
 grep -m1 "PKG_UPSTREAM_VERSION" package/sing-box/Makefile

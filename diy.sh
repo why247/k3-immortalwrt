@@ -6,7 +6,7 @@ set -e
 
 # HomeProxy + sing-box：仓库内固化版本，不再跟随上游（必须在 feeds install 之前）
 #   luci-app-homeproxy = VIKINGYFY/packages 23b2ec21 + homeproxy-rt/patches 01-21（已打好）
-#   sing-box           = 1.15.0-alpha.10，下面再改成 GO_ARM=7,softfloat + 精简 tags，固定在固件里
+#   sing-box           = 钉 1.14.9 稳定版，下面再改成 GO_ARM=7,softfloat + 精简 tags，固定在固件里
 rm -rf package/luci-app-homeproxy package/sing-box
 for HP_PKG in luci-app-homeproxy sing-box; do
 	tar -xzf "$GITHUB_WORKSPACE/homeproxy-rt/vendor/$HP_PKG.tar.gz" -C package || {
@@ -14,6 +14,12 @@ for HP_PKG in luci-app-homeproxy sing-box; do
 		exit 1
 	}
 done
+# sing-box 钉稳定版 1.14.9（2026-12-15；K3 求稳，不跟测试版）
+sed -i 's/^PKG_UPSTREAM_VERSION:=.*/PKG_UPSTREAM_VERSION:=1.14.9/' package/sing-box/Makefile
+sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=1.14.9/' package/sing-box/Makefile
+sed -i 's/^PKG_HASH:=.*/PKG_HASH:=skip/' package/sing-box/Makefile
+grep -q 'PKG_UPSTREAM_VERSION:=1.14.9' package/sing-box/Makefile \
+	|| { echo "ERROR: sing-box pin failed" >&2; exit 1; }
 grep -m1 "PKG_UPSTREAM_VERSION" package/sing-box/Makefile
 # 补丁 17-21 已合并进 vendor 包（2026-10-18），不再在编译时打补丁
 

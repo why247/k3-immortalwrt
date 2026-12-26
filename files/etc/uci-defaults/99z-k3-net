@@ -1,0 +1,20 @@
+#!/bin/sh
+# K3 二级路由：DNS 不走上级路由，固定电信 DNS；无 IPv6
+uci -q set network.wan.peerdns='0'
+uci -q delete network.wan.dns
+uci -q add_list network.wan.dns='202.96.134.133'
+uci -q set network.wan6.auto='0'
+uci -q delete network.lan.ip6assign
+uci -q commit network
+uci -q set dhcp.lan.ra='disabled'
+uci -q set dhcp.lan.dhcpv6='disabled'
+uci -q delete dhcp.lan.ndp
+uci -q commit dhcp
+/etc/init.d/odhcpd disable 2>/dev/null
+# HomeProxy：国内 DNS = WAN（202.96.134.133），关 IPv6
+if [ -f /etc/config/homeproxy ]; then
+	uci -q set homeproxy.config.china_dns_server='wan'
+	uci -q set homeproxy.config.ipv6_support='0'
+	uci -q commit homeproxy
+fi
+exit 0

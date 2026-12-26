@@ -76,7 +76,7 @@ jobs:
         
         
         # 确保中文包被选中（make defconfig 可能静默丢掉它们）
-        for pkg in luci-i18n-base-zh-cn luci-i18n-filemanager-zh-cn luci-i18n-nikki-zh-cn; do
+        for pkg in luci-i18n-base-zh-cn luci-i18n-filemanager-zh-cn luci-i18n-homeproxy-zh-cn; do
           if ! grep -q "^CONFIG_PACKAGE_${pkg}=y" .config; then
             echo "CONFIG_PACKAGE_${pkg}=y" >> .config
             echo "Re-added missing $pkg to .config"
@@ -106,10 +106,10 @@ jobs:
           默认网关：192.168.1.1，LAN 侧开启 DHCP
           WiFi: 2.4G 'XYG2.4' / 5G 'XYG'，WPA2（2.4G 自动选空闲信道 / 5G 36 VHT160，每次开机检查，起不来回退 149 VHT80，下次开机重试 160）
           LAN: 192.168.2.1
-          代理：Nikki（mihomo，Redirect+TPROXY，绕过大陆 IP），LuCI 上传 k3.yaml 即生效
+          代理：HomeProxy（sing-box，Redirect+TPROXY，绕过大陆 IP，Google Play 国内镜像直连）
           无 IPv6；WAN DNS 固定 202.96.134.133
           账户: root
-          密码: password
+          密码: 无（首次登录在 LuCI 设置）
 
     - name: 删除运行记录
       uses: Mattraks/delete-workflow-runs@main

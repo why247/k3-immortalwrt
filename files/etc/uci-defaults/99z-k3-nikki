@@ -1,0 +1,36 @@
+#!/bin/sh
+# K3 二级路由 + Nikki 默认设置（在 99_init_nikki 之后执行）
+# 配置文件不进固件（仓库公开）：LuCI → Nikki → 配置文件 上传 k3.yaml 即生效
+uci -q batch <<'B'
+set nikki.config.enabled='1'
+set nikki.config.profile='file:k3.yaml'
+set nikki.config.test_profile='1'
+set nikki.mixin.tun_enabled='0'
+set nikki.mixin.ipv6='0'
+set nikki.mixin.dns_ipv6='0'
+set nikki.proxy.enabled='1'
+set nikki.proxy.tcp_mode='redirect'
+set nikki.proxy.udp_mode='tproxy'
+set nikki.proxy.ipv4_proxy='1'
+set nikki.proxy.ipv6_proxy='0'
+set nikki.proxy.ipv4_dns_hijack='1'
+set nikki.proxy.ipv6_dns_hijack='0'
+set nikki.proxy.bypass_china_mainland_ip='1'
+set nikki.proxy.bypass_china_mainland_ip6='0'
+set nikki.proxy.proxy_udp_dport='443 8443'
+commit nikki
+B
+# 二级路由：DNS 不走上级路由，固定运营商 DNS
+uci -q set network.wan.peerdns='0'
+uci -q delete network.wan.dns
+uci -q add_list network.wan.dns='202.96.134.133'
+# 无 IPv6
+uci -q set network.wan6.auto='0'
+uci -q delete network.lan.ip6assign
+uci -q commit network
+uci -q set dhcp.lan.ra='disabled'
+uci -q set dhcp.lan.dhcpv6='disabled'
+uci -q delete dhcp.lan.ndp
+uci -q commit dhcp
+/etc/init.d/odhcpd disable 2>/dev/null
+exit 0

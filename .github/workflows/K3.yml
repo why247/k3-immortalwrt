@@ -76,7 +76,7 @@ jobs:
         
         
         # 确保中文包被选中（make defconfig 可能静默丢掉它们）
-        for pkg in luci-i18n-base-zh-cn luci-i18n-filemanager-zh-cn luci-i18n-homeproxy-zh-cn; do
+        for pkg in luci-i18n-base-zh-cn luci-i18n-filemanager-zh-cn luci-i18n-nikki-zh-cn; do
           if ! grep -q "^CONFIG_PACKAGE_${pkg}=y" .config; then
             echo "CONFIG_PACKAGE_${pkg}=y" >> .config
             echo "Re-added missing $pkg to .config"
